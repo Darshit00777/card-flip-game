@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(160deg, #232946, #3d2c6d);
+            font-family: 'Segoe UI', sans-serif;
+            color: white;
+        }
+
+        h1 {
+            margin: 0 0 24px;
+            text-align: center;
+        }
+
+        #board {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            width: min(85vw, 360px);
+            padding: 16px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+        }
+
+        .card {
+            aspect-ratio: 1;
+            padding: 0;
+            font-size: 2rem;
+            border: none;
+            border-radius: 12px;
+            background: #ffc857;
+            box-shadow: 0 5px 0 #c9922e;
+            cursor: pointer;
+            transition: transform 0.2s, background 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
+        }
+
+        /* a card that has a symbol is open */
+        .card:not(:empty) {
+            background: white;
+            box-shadow: 0 5px 0 #b8b8d1;
+            cursor: default;
+        }
+
+        #restart {
+            margin-top: 24px;
+            padding: 12px 32px;
+            font-size: 1rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 10px;
+            background: #ffc857;
+            color: #232946;
+            cursor: pointer;
+        }
+
+        #restart:hover {
+            background-color: #c9922e;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Memory Card Match</h1>
+    <div id="board"></div>
+    <button id="restart">Restart</button>
+    <script>
+        const symbols = ['🍎', '🍌', '🍇', '🥭', '🍓', '🍍', '🥝', '🍒'];
+        const board = document.getElementById('board');
+        let first = null, locked = false, pending;
+
+        function startGame() {
+            clearTimeout(pending);   // cancel any closing cards
+            first = null;
+            locked = false;
+            board.innerHTML = '';    // remove old cards
+
+            const cards = [...symbols, ...symbols];
+            cards.sort(() => Math.random() - 0.5);
+
+            cards.forEach(symbol => {
+                const card = document.createElement('button');
+                card.className = 'card';
+                card.onclick = () => flip(card, symbol);
+                board.appendChild(card);
+            });
+        }
+
+        function flip(card, symbol) {
+            if (locked || card.textContent) return;
+            card.textContent = symbol;
+
+            if (!first) { first = card; return; }
+
+            if (first.textContent === symbol) {
+                first = null;
+            } else {
+                locked = true;
+                pending = setTimeout(() => {
+                    first.textContent = '';
+                    card.textContent = '';
+                    first = null;
+                    locked = false;
+                }, 800);
+            }
+        }
+
+        document.getElementById('restart').onclick = startGame;
+        startGame();
+    </script>
+</body>
+
+</html>
